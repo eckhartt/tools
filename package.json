@@ -1,0 +1,57 @@
+{
+  "name": "@eckhartt/tools",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Shared checks, hooks and CI for my repositories",
+  "license": "MIT",
+  "repository": "github:eckhartt/tools",
+  "bin": {
+    "ci-stack": "src/cli.ts"
+  },
+  "type": "module",
+  "exports": {
+    "./oxlint": {
+      "types": "./config/oxlint.d.ts",
+      "default": "./config/oxlint.js"
+    },
+    "./oxfmt": {
+      "types": "./config/oxfmt.d.ts",
+      "default": "./config/oxfmt.js"
+    },
+    "./knip": {
+      "types": "./config/knip.d.ts",
+      "default": "./config/knip.js"
+    }
+  },
+  "scripts": {
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
+    "lint": "oxlint",
+    "typecheck": "tsc --noEmit",
+    "deadcode": "knip",
+    "test:slow-suite": "bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "1.5.0",
+    "knip": "6.59.0",
+    "oxfmt": "0.85.0",
+    "oxlint": "1.100.0",
+    "typescript": "7.1.2"
+  },
+  "peerDependencies": {
+    "knip": "^6.59.0",
+    "oxfmt": ">=0.85.0",
+    "oxlint": "^1.100.0"
+  },
+  "peerDependenciesMeta": {
+    "knip": {
+      "optional": true
+    },
+    "oxfmt": {
+      "optional": true
+    },
+    "oxlint": {
+      "optional": true
+    }
+  }
+}

@@ -1,0 +1,48 @@
+name: CI
+
+on: pull_request
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the secret scan reads every commit of the pull request
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+      - run: bun run format:check
+      - run: bun run lint
+      - run: bun run typecheck
+      - run: bun run deadcode
+      - name: Install scanners
+        run: |
+          scripts/install-scanners.sh "$RUNNER_TEMP/scanners"
+          echo "$RUNNER_TEMP/scanners" >> "$GITHUB_PATH"
+      - name: Scan the pull request's commits for secrets
+        env:
+          RANGE: ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}
+        # gitleaks passes when git cannot read the range, so git reads it first. It also skips
+        # merge commits unless git is told to show what the merge itself changed.
+        run: |
+          git rev-list --count "$RANGE"
+          gitleaks git --no-banner --redact --verbose --log-opts="--diff-merges=remerge $RANGE"
+      - name: Lint workflows
+        env:
+          GH_TOKEN: ${{ github.token }} # for zizmor's checks of the pinned actions
+        run: |
+          actionlint
+          zizmor --strict-collection .
+      - run: bun run test:slow-suite
