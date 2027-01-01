@@ -64,8 +64,9 @@ test("format applies the base options and the consumer's own", async () => {
 
 test("deadcode applies the base options and the consumer's own", async () => {
   await write({
-    "index.ts": 'import { used } from "./lib.ts";\n\nconsole.log(used);\n',
-    "lib.ts": "export const used: Used = 1;\nexport type Used = number;\n",
+    "index.ts": 'import { used } from "./lib.ts";\n\nused();\n',
+    "lib.ts":
+      "export type Used = number;\nexport function used() {\n  const one: Used = 1;\n  return one;\n}\n",
     "ignored.ts": "export {};\n",
     "unused.ts": "export {};\n",
   });
